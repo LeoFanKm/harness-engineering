@@ -1,0 +1,4 @@
+interface:
+  display_name: "Harness Engineering"
+  short_description: "Make agents legible, testable, and hard to derail."
+  default_prompt: "Use $harness-engineering to audit this repo, name the source of truth, and add the smallest guardrails needed for reliable coding agents."

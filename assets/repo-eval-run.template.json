@@ -1,0 +1,21 @@
+{
+  "run_id": "replace-me",
+  "variant": "replace-me",
+  "model": "replace-me",
+  "notes": "What changed in this harness or configuration?",
+  "tasks": [
+    {
+      "id": "example-task-001",
+      "status": "pending",
+      "scores": {
+        "correctness": null,
+        "completeness": null,
+        "code_quality": null,
+        "verification_quality": null
+      },
+      "failure_modes": [],
+      "summary": "",
+      "merge_readiness": "unknown"
+    }
+  ]
+}
