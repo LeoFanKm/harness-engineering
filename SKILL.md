@@ -34,11 +34,22 @@ Always move in this order:
 
 If you skip a step, you are usually just moving uncertainty downstream.
 
+## Session Architecture
+
+For multi-session or long-running agent work:
+
+- **Initializer session**: create `init.sh`, generate feature list, establish first commit
+- **Coding sessions**: read progress files and git history, then work on ONE feature at a time
+- **Progress file**: write structured status to disk (e.g. `claude-progress.txt`) before each session ends
+- **One-feature constraint**: agents that attempt multiple features in one session produce worse code and skip verification
+
+If the agent cannot finish in one session, it must leave behind a handoff, not an optimistic commit message.
+
 ## The 7 Mandatory Checks
 
 Do not declare success until all seven are answered.
 
-1. `Context budget`: Is the root context file acting as a router instead of a wiki?
+1. `Context budget`: Is the root context file under 300 lines and acting as a router instead of a wiki? Detail belongs in docs/ and skills/, not in the root file.
 2. `Real commands`: Are build, test, lint, typecheck, and run commands explicit and working?
 3. `Truth source`: Is there one named path that should keep evolving?
 4. `Legacy status`: Are old paths classified as `current`, `compat`, `deprecated`, or `dead`?
@@ -70,6 +81,7 @@ Before you say “fixed”, prove behavior.
 - run the task path if practical
 - inspect logs and output, not just exit codes
 - do browser or manual checks for UI or workflows
+- agents do not self-verify effectively; make testing mandatory before any completion claim
 
 Do not say “done” with unrun verification.
 
@@ -143,6 +155,20 @@ Do this:
 - block new growth on old paths
 - write delete conditions early
 
+Compat layers may ONLY:
+
+- convert parameters
+- adapt return values
+- delegate to current implementation
+- emit migration telemetry
+
+Compat layers must NEVER:
+
+- add new business logic
+- create new state sources
+- introduce new storage
+- add new sidecar capabilities
+
 ### Review Gate
 
 Use when AI-written diffs are larger than human attention.
@@ -177,6 +203,29 @@ Do this:
 - stop on irreversible actions
 - require review and rollback paths before raising autonomy
 
+### Skill Design
+
+Use when building or auditing agent skills.
+
+Do this:
+
+- keep SKILL.md under 200 lines; route detail to references/
+- use three-tier progressive disclosure: name+description (always loaded) → SKILL.md (loaded on relevance) → references (loaded on demand)
+- write descriptions that tell the agent WHEN to use the skill, not just WHAT it does
+- evaluate performance gaps before building new skills; do not build speculatively
+- version skills through git; do not add backward-compatibility shims inside skill files
+
+### Subagent Boundaries
+
+Use when the main agent spawns child agents for focused subtasks.
+
+Do this:
+
+- restrict each subagent's tools to the minimum needed (e.g. reviewer gets Read+Grep only, no Write)
+- spawn subagents for high-volume ops (test suites, bulk search) to keep main context clean
+- return only summaries to the coordinator; verbose output stays in subagent context
+- never let the same agent write, approve, and merge a change alone
+
 ## Encode Taste As Machinery
 
 If a rule matters, promote it into one of these:
@@ -199,6 +248,8 @@ Human taste that is spoken once will be forgotten.
 - Do not let the same agent write, approve, and merge a risky change alone.
 - Do not scale permissions faster than you scale safeguards.
 - Do not call a migration “done” if the compat path still accepts new business logic.
+- Do not attempt multiple features in one session; finish one, verify, commit, then start the next.
+- Do not rely on context window size to replace progressive disclosure through skills and docs routing.
 
 ## Codex-Specific Notes
 
